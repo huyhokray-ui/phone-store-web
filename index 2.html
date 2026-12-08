@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PHONE_STORE | Quản lý cửa hàng điện thoại</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--ink:#182230;--muted:#667085;--line:#e5eaf1;--brand:#155eef;--brand2:#0b4acb;--good:#067647;--warn:#b54708;--shadow:0 8px 28px rgba(16,24,40,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--brand);color:#fff;font-weight:650}button:hover{background:var(--brand2)}button.secondary{background:#eef3ff;color:#194185}button.ghost{background:transparent;color:var(--muted)}button.danger{background:#b42318}
+input{width:100%;padding:12px 13px;border:1px solid #d0d5dd;border-radius:10px;background:#fff;color:var(--ink);outline:none}input:focus{border-color:#84adff;box-shadow:0 0 0 3px #dbeafe}
+.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}.wrap{max-width:1440px;margin:auto;padding:22px}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 20% 10%,#e0ebff,transparent 34%),var(--bg)}
+.login-card{width:min(440px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:var(--shadow)}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px}.logo-mark{width:42px;height:42px;border-radius:13px;background:#155eef;color:white;display:grid;place-items:center;font-size:21px}
+.field{margin:16px 0}.field label{display:block;font-weight:650;margin-bottom:7px}.login-card button{width:100%;margin-top:8px}
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.sidebar{background:#101828;color:#e4e7ec;padding:20px 14px;display:flex;flex-direction:column;gap:18px}.sidebar .logo{padding:0 9px}.sidebar .logo-mark{background:#2e5bdb}.nav-label{color:#98a2b3;font-size:11px;text-transform:uppercase;letter-spacing:.09em;padding:8px 10px 3px}.nav{display:grid;gap:4px}.nav button{background:transparent;color:#d0d5dd;text-align:left;font-weight:550;padding:10px;border-radius:9px}.nav button:hover,.nav button.active{background:#26334a;color:#fff}.side-bottom{margin-top:auto;border-top:1px solid #344054;padding-top:14px}
+main{min-width:0}.topbar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:2}.content{padding:28px;max-width:1440px;margin:auto}.page-title{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}.page-title h1{font-size:25px;margin:0 0 4px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 2px 8px rgba(16,24,40,.025)}.metric{font-size:27px;font-weight:780;margin-top:8px}.metric-label{color:var(--muted);font-size:13px}.section-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:18px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted);font-weight:650}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.quick button{min-height:75px;text-align:left;background:#f5f8ff;color:#1849a9;border:1px solid #dbe7ff}.quick button span{display:block;font-size:12px;font-weight:450;color:#475467;margin-top:3px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-grid .field{margin:8px 0}.status{padding:4px 9px;border-radius:20px;background:#ecfdf3;color:#067647;font-size:12px;font-weight:650}.notice{padding:12px 14px;background:#fffaeb;border:1px solid #fedf89;color:#93370d;border-radius:10px;margin:15px 0}
+.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.module-card{display:flex;gap:13px;align-items:flex-start;cursor:pointer}.module-icon{width:42px;height:42px;border-radius:12px;background:#eff4ff;color:#155eef;display:grid;place-items:center;font-size:21px;flex:none}.module-card h3{margin:0 0 3px;font-size:15px}.module-card p{margin:0;color:var(--muted);font-size:12px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.alert{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fef3f2;color:#b42318}.empty{padding:34px;text-align:center;color:var(--muted)}.config{max-width:700px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.module-grid{grid-template-columns:repeat(2,1fr)}.section-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.shell{grid-template-columns:1fr}.sidebar{position:static;padding:12px}.sidebar .nav{display:flex;overflow:auto}.sidebar .nav button{white-space:nowrap}.nav-label,.side-bottom{display:none}.topbar{padding:0 15px}.content{padding:17px}.cards{grid-template-columns:1fr 1fr}.module-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.quick{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<section id="loginScreen" class="login-wrap">
+ <div class="login-card">
+  <div class="logo"><div class="logo-mark">📱</div><div>PHONE_STORE<div class="small muted" style="font-weight:500">Quản lý cửa hàng điện thoại</div></div></div>
+  <h2 style="margin:28px 0 4px">Đăng nhập hệ thống</h2><div class="muted">Sử dụng tài khoản nhân viên đã được cấp quyền.</div>
+  <form id="loginForm">
+   <div class="field"><label>Tên đăng nhập</label><input id="email" type="text" autocomplete="username" required placeholder="Ví dụ: NV002 hoặc email chủ cửa hàng"></div>
+   <div class="field"><label>Mật khẩu</label><input id="password" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu"></div>
+   <button type="submit" id="loginBtn">Đăng nhập</button>
+   <div id="loginError" class="alert hidden"></div>
+  </form>
+  <details style="margin-top:18px">
+   <summary style="cursor:pointer;color:#155eef;font-weight:650">⚙ Cấu hình kết nối Supabase lần đầu</summary>
+   <div class="field"><label>Project URL</label><input id="loginSbUrl" placeholder="https://xxxxxxxx.supabase.co"></div>
+   <div class="field"><label>Anon / publishable key</label><input id="loginSbKey" placeholder="sb_publishable_... hoặc anon key"></div>
+   <button type="button" class="secondary" id="saveLoginConfig">Lưu cấu hình kết nối</button>
+   <div id="loginConfigMsg" class="small muted" style="margin-top:8px"></div>
+  </details>
+  <p class="small muted" style="margin-top:14px">Chỉ dùng anon/public key. Không sử dụng service_role key trong trình duyệt.</p>
+ </div>
+</section>
+<section id="appScreen" class="shell hidden">
+ <aside class="sidebar">
+  <div class="logo"><div class="logo-mark">📱</div><div>PHONE_STORE<div class="small" style="color:#98a2b3;font-weight:450">Quản lý cửa hàng</div></div></div>
+  <div><div class="nav-label">Tổng quan</div><div class="nav" id="mainNav">
+   <button data-page="dashboard" class="active">▦　Tổng quan</button>
+   <button data-page="products">▣　Sản phẩm & IMEI</button>
+   <button data-page="inventory">▤　Kho hàng</button>
+   <button data-page="sales">🛒　Bán hàng</button>
+   <button data-page="repairs">🔧　Sửa chữa</button>
+   <button data-page="customers">♙　Khách hàng</button>
+   <button data-page="finance">₫　Tài chính</button>
+   <button data-page="reports">▥　Báo cáo</button>
+   <button data-page="users">♙　Nhân viên</button>
+  </div></div>
+  <div class="side-bottom"><div class="small" id="sideUser">Chưa đăng nhập</div><button class="ghost" data-page="settings" style="padding:8px 0">⚙ Cấu hình kết nối</button></div>
+ </aside>
+ <main>
+  <header class="topbar"><div><strong id="crumb">Tổng quan</strong><div class="small muted">Hệ thống quản lý cửa hàng</div></div><div class="toolbar"><span class="status" id="roleBadge">Chưa xác định</span><button class="secondary" id="logoutBtn">Đăng xuất</button></div></header>
+  <div class="content" id="pageContent"></div>
+ </main>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+let sb=null, currentUser=null, currentEmployee=null, roleCodes=[];
+const roleAccess={
+ OWNER:['dashboard','products','inventory','sales','repairs','repair-stats','customers','finance','reports','settings','users'],
+ MANAGER:['dashboard','products','inventory','sales','repairs','repair-stats','customers','finance','reports','settings'],
+ CASHIER:['dashboard','products','sales','customers','finance'],
+ WAREHOUSE:['dashboard','products','inventory','reports'],
+ TECHNICIAN:['dashboard','products','repairs']
+};
+const pages={
+ dashboard:['Tổng quan','Tổng quan hoạt động cửa hàng'],
+ products:['Sản phẩm & IMEI','Danh mục điện thoại, phụ kiện, linh kiện và thiết bị theo IMEI'],
+ inventory:['Kho hàng','Nhập hàng, xuất hàng, tồn kho và kiểm kê'],
+ sales:['Bán hàng','Hóa đơn, giỏ hàng và thanh toán'],
+ repairs:['Sửa chữa','Tiếp nhận, chẩn đoán, báo giá và tiến độ sửa chữa'],
+ 'repair-stats':['Thống kê nhân viên','Năng suất kỹ thuật viên, máy hoàn thành và máy tồn theo ngày'],
+ customers:['Khách hàng','Hồ sơ và lịch sử giao dịch khách hàng'],
+ finance:['Tài chính','Thu chi và công nợ'],
+ reports:['Báo cáo','Doanh thu, tồn kho, lợi nhuận và hiệu quả hoạt động'],
+ settings:['Cấu hình kết nối','Thiết lập URL và anon key của Supabase'],
+ users:['Nhân viên','Tạo tài khoản, ngưng/kích hoạt và thu hồi quyền truy cập nhân viên']
+};
+function getClient(){
+ const url=localStorage.getItem('ps_supabase_url'), key=localStorage.getItem('ps_supabase_anon');
+ if(!url||!key) return null;
+ return window.supabase.createClient(url,key);
+}
+function showLogin(msg=''){
+ $('loginScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');
+ $('loginError').textContent=msg;$('loginError').classList.toggle('hidden',!msg);
+}
+function showApp(){ $('loginScreen').classList.add('hidden');$('appScreen').classList.remove('hidden'); }
+function translateRole(code){
+ const names={OWNER:'Chủ cửa hàng',MANAGER:'Quản lý',CASHIER:'Thu ngân',WAREHOUSE:'Thủ kho',TECHNICIAN:'Kỹ thuật viên'};
+ return names[code]||code;
+}
+function canSee(page){return roleCodes.some(r=>(roleAccess[r]||[]).includes(page));}
+async function loadIdentity(){
+ const {data:{user},error}=await sb.auth.getUser(); if(error||!user) return false;
+ currentUser=user;
+ const {data:emp,error:ee}=await sb.from('ps_employees').select('id,employee_code,full_name,employment_status').eq('auth_user_id',user.id).maybeSingle();
+ if(ee) throw ee; if(!emp) throw new Error('Tài khoản chưa được liên kết với hồ sơ nhân viên.');
+ if(emp.employment_status!=='active') throw new Error('Tài khoản nhân viên chưa được kích hoạt.');
+ currentEmployee=emp;
+ const {data:er,error:re}=await sb.from('ps_employee_roles').select('role_id, ps_roles(code,name)').eq('employee_id',emp.id);
+ if(re) throw re;
+ roleCodes=(er||[]).map(x=>x.ps_roles?.code).filter(Boolean);
+ if(!roleCodes.length) throw new Error('Nhân viên chưa được phân quyền.');
+ $('sideUser').textContent=emp.full_name+' · '+emp.employee_code;
+ $('roleBadge').textContent=roleCodes.map(translateRole).join(', ');
+ showApp();renderNav();renderPage('dashboard');return true;
+}
+function renderNav(){
+ document.querySelectorAll('#mainNav button').forEach(b=>{
+  const p=b.dataset.page;b.classList.toggle('hidden',!canSee(p));
+ });
+}
+function renderPage(page){
+ if(!canSee(page)&&page!=='settings'){page='dashboard';}
+ const [title,sub]=pages[page]||pages.dashboard;
+ $('crumb').textContent=title;
+ document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page || (page==='repair-stats' && b.dataset.page==='repairs')));
+ if(page==='settings'){renderSettings();return;}
+ if(page==='dashboard'){renderDashboard();return;}
+ if(page==='repair-stats'){renderRepairStats();return;}
+ if(page==='users'){renderUsers();return;}
+ if(page==='repairs'){renderRepairsHome();return;}
+ const cards={
+ products:[['📱','Điện thoại','Quản lý sản phẩm theo IMEI1/IMEI2'],['🎧','Phụ kiện','Quản lý theo số lượng'],['🔩','Linh kiện','Danh mục linh kiện sửa chữa']],
+ inventory:[['📥','Nhập kho','Nhận hàng từ nhà cung cấp'],['📤','Xuất kho','Xuất bán, xuất sửa chữa, trả nhà cung cấp'],['🔄','Điều chuyển','Điều chuyển giữa các kho'],['🧮','Kiểm kê','Đối chiếu tồn thực tế']],
+ sales:[['🛍️','Tạo hóa đơn','Chọn sản phẩm, IMEI và khách hàng'],['💳','Thanh toán','Tiền mặt, chuyển khoản, ví điện tử'],['↩️','Trả hàng','Tiếp nhận và xử lý hàng trả']],
+ repairs:[['🧰','Tiếp nhận máy','Ghi nhận tình trạng, IMEI và lỗi'],['🔍','Chẩn đoán & báo giá','Kỹ thuật viên và xác nhận khách hàng'],['⚙️','Linh kiện sửa chữa','Xuất linh kiện theo phiếu sửa'],['🛡️','Bảo hành sửa chữa','Theo dõi bảo hành dịch vụ']],
+ customers:[['👤','Danh sách khách hàng','Hồ sơ và thông tin liên hệ'],['🧾','Lịch sử mua hàng','Tra cứu hóa đơn và thiết bị đã mua']],
+ finance:[['💵','Thu chi','Phiếu thu, phiếu chi · Việt Nam đồng (₫)'],['📒','Công nợ','Phải thu khách hàng, phải trả nhà cung cấp · VND']],
+ reports:[['📊','Báo cáo doanh thu','Theo ngày, tháng và nhân viên'],['📦','Báo cáo tồn kho','Theo kho, sản phẩm và IMEI'],['🧮','Lợi nhuận','Doanh thu trừ giá vốn và chi phí']]
+ };
+ $('pageContent').innerHTML=`<div class="page-title"><div><h1>${title}</h1><div class="muted">${sub}</div></div><span class="status">Đang hoạt động</span></div><div class="module-grid">${(cards[page]||[]).map(c=>`<div class="card module-card"><div class="module-icon">${c[0]}</div><div><h3>${c[1]}</h3><p>${c[2]}</p></div></div>`).join('')}</div><div class="notice">Đây là khung giao diện giai đoạn 1. Các màn hình nghiệp vụ chi tiết sẽ được kết nối lần lượt với REST/RPC của Supabase sau khi kiểm thử tài khoản và quyền truy cập.</div>`;
+}
+function renderRepairsHome(){
+ $('pageContent').innerHTML=`<div class="page-title"><div><h1>Sửa chữa</h1><div class="muted">Tiếp nhận, chẩn đoán, báo giá và tiến độ sửa chữa</div></div><span class="status">Đang hoạt động</span></div>
+ <div class="module-grid">
+  <div class="card module-card"><div class="module-icon">🧰</div><div><h3>Tiếp nhận máy</h3><p>Ghi nhận tình trạng, IMEI và lỗi</p></div></div>
+  <div class="card module-card"><div class="module-icon">🔍</div><div><h3>Chẩn đoán & báo giá</h3><p>Kỹ thuật viên và xác nhận khách hàng</p></div></div>
+  <div class="card module-card"><div class="module-icon">⚙️</div><div><h3>Linh kiện sửa chữa</h3><p>Xuất linh kiện theo phiếu sửa</p></div></div>
+  <div class="card module-card"><div class="module-icon">🛡️</div><div><h3>Bảo hành sửa chữa</h3><p>Theo dõi bảo hành dịch vụ</p></div></div>
+  ${canSee('repair-stats')?`<button class="card module-card" id="openRepairStats" style="text-align:left;color:inherit;background:#fff;border:1px solid #b2ccff"><div class="module-icon">📊</div><div><h3>Thống kê nhân viên</h3><p>Số máy được phân, đã hoàn thành và máy tồn theo ngày</p><span class="status" style="display:inline-block;margin-top:8px">Mở thống kê</span></div></button>`:''}
+ </div>
+ <div class="notice">Lịch sử phân công được lưu riêng. Máy nhận từ ngày trước nhưng hoàn thành hôm nay vẫn được tính vào số máy hoàn thành hôm nay.</div>`;
+ const btn=$('openRepairStats'); if(btn) btn.onclick=()=>renderPage('repair-stats');
+}
+function fmtDateLocal(d){const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;}
+async function renderRepairStats(){
+ const today=fmtDateLocal(new Date());
+ $('pageContent').innerHTML=`<div class="page-title"><div><h1>Thống kê nhân viên sửa chữa</h1><div class="muted">Theo dõi phân công, hoàn thành và tồn đọng theo ngày</div></div><div class="toolbar"><button class="secondary" id="backRepairs">← Sửa chữa</button></div></div>
+ <div class="card" style="margin-bottom:16px"><div class="toolbar" style="align-items:end"><div style="min-width:210px;flex:1"><label for="repairReportDate">Ngày thống kê</label><input id="repairReportDate" type="date" value="${today}"></div><button id="loadRepairStats">Xem thống kê</button><button class="secondary" id="exportRepairStats">Xuất CSV</button></div><div class="small muted" style="margin-top:8px">Máy hoàn thành hôm nay bao gồm cả phiếu được phân từ ngày trước. Máy hủy không tính vào tồn.</div></div>
+ <div class="cards" style="margin-bottom:16px"><div class="card"><div class="metric-label">Được phân trong ngày</div><div class="metric" id="rsAssigned">—</div></div><div class="card"><div class="metric-label">Hoàn thành trong ngày</div><div class="metric" id="rsCompleted" style="color:var(--good)">—</div></div><div class="card"><div class="metric-label">Tồn từ phân công hôm nay</div><div class="metric" id="rsPendingToday" style="color:var(--warn)">—</div></div><div class="card"><div class="metric-label">Tồn từ ngày trước</div><div class="metric" id="rsBacklog" style="color:#b42318">—</div></div></div>
+ <div class="card"><div class="page-title" style="margin-bottom:8px"><div><h3 style="margin:0">Chi tiết theo nhân viên</h3><div class="small muted">Mỗi phiếu chỉ tính một lần trong từng chỉ tiêu</div></div></div><div class="table-wrap" id="repairStatsTable"><div class="empty">Đang tải dữ liệu...</div></div><div id="repairStatsError"></div></div>`;
+ $('backRepairs').onclick=()=>renderPage('repairs');
+ $('loadRepairStats').onclick=loadRepairStats;
+ $('exportRepairStats').onclick=exportRepairStatsCsv;
+ await loadRepairStats();
+}
+let repairStatsRows=[];
+async function loadRepairStats(){
+ const date=$('repairReportDate')?.value;if(!date)return;
+ $('repairStatsTable').innerHTML='<div class="empty">Đang tải dữ liệu...</div>';$('repairStatsError').innerHTML='';
+ try{
+  const {data,error}=await sb.rpc('ps_repair_staff_daily_stats',{p_report_date:date});
+  if(error)throw error;
+  repairStatsRows=data||[];
+  const totals=repairStatsRows.reduce((a,r)=>({assigned:a.assigned+Number(r.assigned_today||0),completed:a.completed+Number(r.completed_today||0),pending:a.pending+Number(r.pending_today||0),backlog:a.backlog+Number(r.backlog_from_previous_days||0)}),{assigned:0,completed:0,pending:0,backlog:0});
+  $('rsAssigned').textContent=totals.assigned;$('rsCompleted').textContent=totals.completed;$('rsPendingToday').textContent=totals.pending;$('rsBacklog').textContent=totals.backlog;
+  if(!repairStatsRows.length){$('repairStatsTable').innerHTML='<div class="empty">Chưa có nhân viên kỹ thuật hoặc chưa có dữ liệu phân công.</div>';return;}
+  $('repairStatsTable').innerHTML=`<table><thead><tr><th>Mã NV</th><th>Nhân viên kỹ thuật</th><th>Được phân hôm nay</th><th>Hoàn thành hôm nay</th><th>Tồn phân hôm nay</th><th>Tồn từ ngày trước</th></tr></thead><tbody>${repairStatsRows.map(r=>`<tr><td>${escapeHtml(r.employee_code||'')}</td><td><strong>${escapeHtml(r.full_name||'')}</strong></td><td>${Number(r.assigned_today||0)}</td><td style="color:var(--good);font-weight:700">${Number(r.completed_today||0)}</td><td style="color:var(--warn)">${Number(r.pending_today||0)}</td><td style="color:#b42318">${Number(r.backlog_from_previous_days||0)}</td></tr>`).join('')}</tbody></table>`;
+ }catch(e){$('repairStatsTable').innerHTML='<div class="empty">Không tải được thống kê.</div>';$('repairStatsError').innerHTML=`<div class="alert">${escapeHtml(e.message)}. Kiểm tra đã chạy SQL thống kê sửa chữa và quyền truy cập REPAIR_MANAGE chưa.</div>`;}
+}
+function exportRepairStatsCsv(){
+ if(!repairStatsRows.length){alert('Không có dữ liệu để xuất.');return;}
+ const cols=[['employee_code','Mã nhân viên'],['full_name','Nhân viên'],['assigned_today','Được phân hôm nay'],['completed_today','Hoàn thành hôm nay'],['pending_today','Tồn phân hôm nay'],['backlog_from_previous_days','Tồn từ ngày trước']];
+ const csv='\uFEFF'+[cols.map(c=>c[1]).join(','),...repairStatsRows.map(r=>cols.map(c=>'"'+String(r[c[0]]??'').replaceAll('"','""')+'"').join(','))].join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='PHONE_STORE_thong_ke_sua_chua_'+$('repairReportDate').value+'.csv';a.click();URL.revokeObjectURL(url);
+}
+async function renderDashboard(){
+ $('pageContent').innerHTML=`<div class="page-title"><div><h1>Tổng quan</h1><div class="muted">Tổng quan hoạt động cửa hàng</div></div><button class="secondary" id="refreshBtn">↻ Làm mới</button></div>
+ <div class="cards">
+  <div class="card"><div class="metric-label">Sản phẩm đang kinh doanh</div><div class="metric" id="mProducts">—</div><div class="small muted">Tổng số mã sản phẩm</div></div>
+  <div class="card"><div class="metric-label">Điện thoại còn trong kho</div><div class="metric" id="mImei">—</div><div class="small muted">Trạng thái còn hàng</div></div>
+  <div class="card"><div class="metric-label">Phiếu sửa chữa đang xử lý</div><div class="metric" id="mRepairs">—</div><div class="small muted">Chưa bàn giao hoặc đã hủy</div></div>
+  <div class="card"><div class="metric-label">Tổng công nợ còn lại</div><div class="metric" id="mDebt">—</div><div class="small muted">Tổng phải thu và phải trả</div></div>
+ </div>
+ <div class="section-grid"><div class="card"><h3 style="margin-top:0">Truy cập nhanh</h3><div class="quick">
+ <button data-page="sales">＋ Tạo hóa đơn<span>Bán điện thoại và phụ kiện</span></button>
+ <button data-page="inventory">＋ Nhập kho<span>Nhập hàng vào kho</span></button>
+ <button data-page="repairs">＋ Tiếp nhận sửa chữa<span>Tạo phiếu sửa máy</span></button></div></div>
+ <div class="card"><h3 style="margin-top:0">Kết nối hệ thống</h3><div id="connectionStatus" class="muted">Đang kiểm tra...</div><p class="small muted">Số liệu hiển thị theo quyền truy cập của tài khoản đang đăng nhập.</p></div></div>`;
+ $('refreshBtn').onclick=loadDashboardMetrics;
+ document.querySelectorAll('#pageContent [data-page]').forEach(b=>b.onclick=()=>renderPage(b.dataset.page));
+ await loadDashboardMetrics();
+}
+async function loadDashboardMetrics(){
+ const set=(id,v)=>$(id).textContent=v;
+ try{
+  const jobs=[];
+  jobs.push(sb.from('ps_products').select('id',{count:'exact',head:true}));
+  jobs.push(sb.from('ps_imei_units').select('id',{count:'exact',head:true}).eq('status','in_stock'));
+  jobs.push(sb.from('ps_repairs').select('id',{count:'exact',head:true}).not('status','in','(delivered,cancelled)'));
+  jobs.push(sb.from('ps_v_debt_balances').select('remaining_amount'));
+  const rs=await Promise.all(jobs);
+  rs.slice(0,3).forEach((r,i)=>{if(r.error)throw r.error;set(['mProducts','mImei','mRepairs'][i],r.count??0);});
+  if(rs[3].error)throw rs[3].error;
+  const debt=(rs[3].data||[]).reduce((a,x)=>a+Number(x.remaining_amount||0),0);
+  set('mDebt',new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(debt));
+  $('connectionStatus').innerHTML='<span class="status">Supabase đã kết nối</span><p class="small muted">Dữ liệu dashboard truy vấn trực tiếp từ database.</p>';
+ }catch(e){
+  $('connectionStatus').innerHTML='<div class="alert">Chưa đọc được đầy đủ số liệu: '+escapeHtml(e.message)+'</div>';
+ }
+}
+
+async function renderUsers(){
+ $('pageContent').innerHTML=`<div class="page-title"><div><h1>Quản lý nhân viên</h1><div class="muted">Tạo tài khoản đăng nhập, ngưng hoạt động hoặc thu hồi tài khoản nhân viên</div></div><span class="status">Chỉ Chủ cửa hàng</span></div>
+ <div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">Tạo tài khoản nhân viên</h3>
+ <form id="createStaffForm">
+  <div class="form-grid">
+   <div class="field"><label>Tên đăng nhập</label><input id="staffUsername" required minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]+" placeholder="VD: NV002"></div>
+   <div class="field"><label>Mật khẩu</label><input id="staffPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Ít nhất 8 ký tự"></div>
+   <div class="field"><label>Vai trò</label><select id="staffRole" required><option value="TECHNICIAN">Kỹ thuật viên</option><option value="CASHIER">Thu ngân</option><option value="WAREHOUSE">Thủ kho</option><option value="MANAGER">Quản lý</option></select></div>
+  </div>
+  <div class="small muted">Tên đăng nhập là mã nhân viên. Hệ thống không yêu cầu xác minh email; email nội bộ được tạo tự động.</div>
+  <button type="submit" id="createStaffBtn">Tạo tài khoản</button><div id="staffFormMsg" class="small" style="margin-top:10px"></div>
+ </form></div>
+ <div class="card"><div class="toolbar" style="justify-content:space-between"><h3 style="margin:0">Danh sách tài khoản</h3><button class="secondary" id="reloadStaff">Làm mới</button></div><div id="staffList" class="table-wrap"><div class="empty">Đang tải...</div></div><div id="staffListMsg"></div></div>`;
+ $('createStaffForm').onsubmit=createStaffUser;
+ $('reloadStaff').onclick=loadStaffUsers;
+ await loadStaffUsers();
+}
+async function callAdminUsers(payload){
+ const {data,error}=await sb.functions.invoke('admin-users',{body:payload});
+ if(error) throw error;
+ if(data?.error) throw new Error(data.error);
+ return data;
+}
+async function createStaffUser(ev){
+ ev.preventDefault();
+ const btn=$('createStaffBtn'),msg=$('staffFormMsg');btn.disabled=true;msg.textContent='Đang tạo tài khoản...';
+ try{
+  const username=$('staffUsername').value.trim().toLowerCase();
+  const password=$('staffPassword').value;
+  const role=$('staffRole').value;
+  const data=await callAdminUsers({action:'create',username,password,role});
+  msg.innerHTML='<span class="status">Đã tạo tài khoản '+escapeHtml(data.username)+'</span>';
+  $('createStaffForm').reset();await loadStaffUsers();
+ }catch(e){msg.innerHTML='<span style="color:#b42318">'+escapeHtml(e.message)+'</span>';}
+ finally{btn.disabled=false;}
+}
+async function loadStaffUsers(){
+ const box=$('staffList');if(!box)return;box.innerHTML='<div class="empty">Đang tải...</div>';
+ try{
+  const result=await callAdminUsers({action:'list'});
+  const rows=result.users||[];
+  if(!rows.length){box.innerHTML='<div class="empty">Chưa có tài khoản nhân viên.</div>';return;}
+  box.innerHTML=`<table><thead><tr><th>Tên đăng nhập</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows.map(x=>{
+   const roles=(x.ps_employee_roles||[]).map(y=>y.ps_roles?.code).filter(Boolean).join(', ')||'Chưa gán';
+   const active=x.employment_status==='active';
+   return `<tr><td><strong>${escapeHtml(x.employee_code)}</strong><div class="small muted">${escapeHtml(x.full_name||'')}</div></td><td>${escapeHtml(roles)}</td><td><span class="status" style="${active?'':'background:#fef3f2;color:#b42318'}">${active?'Đang hoạt động':'Ngưng hoạt động'}</span></td><td><button class="secondary" data-staff-action="${active?'deactivate':'activate'}" data-staff-id="${x.id}">${active?'Ngưng hoạt động':'Kích hoạt'}</button> <button class="danger" data-staff-action="delete" data-staff-id="${x.id}">Xóa</button></td></tr>`;
+  }).join('')}</tbody></table>`;
+  box.querySelectorAll('[data-staff-action]').forEach(b=>b.onclick=async()=>{
+   const action=b.dataset.staffAction, id=b.dataset.staffId;
+   const promptText=action==='delete'?'Thu hồi tài khoản này? Hồ sơ sẽ được ẩn khỏi danh sách nhưng lịch sử nghiệp vụ được giữ lại.':action==='deactivate'?'Ngưng quyền đăng nhập tài khoản này?':'Kích hoạt lại tài khoản này?';
+   if(!confirm(promptText))return;
+   b.disabled=true;
+   try{await callAdminUsers({action,employee_id:id});await loadStaffUsers();}
+   catch(e){$('staffListMsg').innerHTML='<div class="alert">'+escapeHtml(e.message)+'</div>';b.disabled=false;}
+  });
+ }catch(e){box.innerHTML='<div class="alert">Không tải được danh sách: '+escapeHtml(e.message)+'</div>';}
+}
+
+function renderSettings(){
+ $('pageContent').innerHTML=`<div class="page-title"><div><h1>Cấu hình kết nối</h1><div class="muted">Nhập Supabase Project URL và anon/public key.</div></div></div><div class="card config">
+ <div class="notice">Chỉ sử dụng anon/public key. Tuyệt đối không dán service_role key vào trình duyệt.</div>
+ <div class="field"><label>Supabase Project URL</label><input id="sbUrl" placeholder="https://xxxxxxxx.supabase.co" value="${escapeAttr(localStorage.getItem('ps_supabase_url')||'')}"></div>
+ <div class="field"><label>Supabase anon / publishable key</label><input id="sbKey" placeholder="sb_publishable_... hoặc anon key" value="${escapeAttr(localStorage.getItem('ps_supabase_anon')||'')}"></div>
+ <div class="toolbar"><button id="saveConfig">Lưu cấu hình & kết nối</button><button class="secondary" id="testConfig">Kiểm tra kết nối</button></div><div id="configMsg" class="small muted" style="margin-top:12px"></div></div>`;
+ $('saveConfig').onclick=async()=>{localStorage.setItem('ps_supabase_url',$('sbUrl').value.trim());localStorage.setItem('ps_supabase_anon',$('sbKey').value.trim());sb=getClient();$('configMsg').textContent='Đã lưu cấu hình trên trình duyệt. Hãy đăng nhập để kiểm tra quyền truy cập.';};
+ $('testConfig').onclick=async()=>{try{sb=getClient();if(!sb)throw new Error('Thiếu URL hoặc anon key');const {error}=await sb.auth.getSession();if(error)throw error;$('configMsg').textContent='Đã kết nối Supabase. Hãy đăng nhập để kiểm tra quyền truy cập.';}catch(e){$('configMsg').textContent=e.message;}};
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function escapeAttr(s){return escapeHtml(s);}
+$('saveLoginConfig').onclick=()=>{
+ const url=$('loginSbUrl').value.trim(), key=$('loginSbKey').value.trim();
+ if(!url||!key){$('loginConfigMsg').textContent='Vui lòng nhập đủ Project URL và anon/public key.';return;}
+ localStorage.setItem('ps_supabase_url',url);localStorage.setItem('ps_supabase_anon',key);
+ sb=getClient();$('loginConfigMsg').textContent='Đã lưu cấu hình. Bạn có thể đăng nhập.';
+};
+$('loginForm').onsubmit=async e=>{
+ e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Đang đăng nhập...';
+ try{
+  sb=getClient();if(!sb)throw new Error('Chưa cấu hình Supabase URL và anon key. Mở Cấu hình kết nối.');
+  const loginName=$('email').value.trim();
+  const loginEmail=loginName.includes('@')?loginName.toLowerCase():`${loginName.toLowerCase()}@login.phone-store.invalid`;
+  const {error}=await sb.auth.signInWithPassword({email:loginEmail,password:$('password').value});
+  if(error)throw error;
+  await loadIdentity();
+ }catch(err){showLogin(err.message);}
+ finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Đăng nhập';}
+};
+$('logoutBtn').onclick=async()=>{if(sb)await sb.auth.signOut();currentUser=null;currentEmployee=null;roleCodes=[];showLogin();};
+document.querySelectorAll('#mainNav button,[data-page="settings"]').forEach(b=>b.addEventListener('click',()=>renderPage(b.dataset.page)));
+$('loginSbUrl').value=localStorage.getItem('ps_supabase_url')||'';
+$('loginSbKey').value=localStorage.getItem('ps_supabase_anon')||'';
+(async()=>{
+ sb=getClient();
+ if(sb){const {data:{session}}=await sb.auth.getSession();if(session){try{await loadIdentity();}catch(e){showLogin(e.message);}}}
+})();
+</script>
+</body></html>
