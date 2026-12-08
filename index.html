@@ -16,10 +16,10 @@ input{width:100%;padding:12px 13px;border:1px solid #d0d5dd;border-radius:10px;b
 .field{margin:16px 0}.field label{display:block;font-weight:650;margin-bottom:7px}.login-card button{width:100%;margin-top:8px}
 .shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.sidebar{background:#101828;color:#e4e7ec;padding:20px 14px;display:flex;flex-direction:column;gap:18px}.sidebar .logo{padding:0 9px}.sidebar .logo-mark{background:#2e5bdb}.nav-label{color:#98a2b3;font-size:11px;text-transform:uppercase;letter-spacing:.09em;padding:8px 10px 3px}.nav{display:grid;gap:4px}.nav button{background:transparent;color:#d0d5dd;text-align:left;font-weight:550;padding:10px;border-radius:9px}.nav button:hover,.nav button.active{background:#26334a;color:#fff}.side-bottom{margin-top:auto;border-top:1px solid #344054;padding-top:14px}
 main{min-width:0}.topbar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:2}.content{padding:28px;max-width:1440px;margin:auto}.page-title{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}.page-title h1{font-size:25px;margin:0 0 4px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 2px 8px rgba(16,24,40,.025)}.metric{font-size:27px;font-weight:780;margin-top:8px}.metric-label{color:var(--muted);font-size:13px}.section-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:18px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted);font-weight:650}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.quick button{min-height:75px;text-align:left;background:#f5f8ff;color:#1849a9;border:1px solid #dbe7ff}.quick button span{display:block;font-size:12px;font-weight:450;color:#475467;margin-top:3px}
-.status{padding:4px 9px;border-radius:20px;background:#ecfdf3;color:#067647;font-size:12px;font-weight:650}.notice{padding:12px 14px;background:#fffaeb;border:1px solid #fedf89;color:#93370d;border-radius:10px;margin:15px 0}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-grid .field{margin:8px 0}.status{padding:4px 9px;border-radius:20px;background:#ecfdf3;color:#067647;font-size:12px;font-weight:650}.notice{padding:12px 14px;background:#fffaeb;border:1px solid #fedf89;color:#93370d;border-radius:10px;margin:15px 0}
 .module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.module-card{display:flex;gap:13px;align-items:flex-start;cursor:pointer}.module-icon{width:42px;height:42px;border-radius:12px;background:#eff4ff;color:#155eef;display:grid;place-items:center;font-size:21px;flex:none}.module-card h3{margin:0 0 3px;font-size:15px}.module-card p{margin:0;color:var(--muted);font-size:12px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.alert{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fef3f2;color:#b42318}.empty{padding:34px;text-align:center;color:var(--muted)}.config{max-width:700px}
 @media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.module-grid{grid-template-columns:repeat(2,1fr)}.section-grid{grid-template-columns:1fr}}
-@media(max-width:700px){.shell{grid-template-columns:1fr}.sidebar{position:static;padding:12px}.sidebar .nav{display:flex;overflow:auto}.sidebar .nav button{white-space:nowrap}.nav-label,.side-bottom{display:none}.topbar{padding:0 15px}.content{padding:17px}.cards{grid-template-columns:1fr 1fr}.module-grid{grid-template-columns:1fr}.quick{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.shell{grid-template-columns:1fr}.sidebar{position:static;padding:12px}.sidebar .nav{display:flex;overflow:auto}.sidebar .nav button{white-space:nowrap}.nav-label,.side-bottom{display:none}.topbar{padding:0 15px}.content{padding:17px}.cards{grid-template-columns:1fr 1fr}.module-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.quick{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -28,7 +28,7 @@ main{min-width:0}.topbar{height:70px;background:#fff;border-bottom:1px solid var
   <div class="logo"><div class="logo-mark">📱</div><div>PHONE_STORE<div class="small muted" style="font-weight:500">Quản lý cửa hàng điện thoại</div></div></div>
   <h2 style="margin:28px 0 4px">Đăng nhập hệ thống</h2><div class="muted">Sử dụng tài khoản nhân viên đã được cấp quyền.</div>
   <form id="loginForm">
-   <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" required placeholder="email@cuahang.vn"></div>
+   <div class="field"><label>Tên đăng nhập</label><input id="email" type="text" autocomplete="username" required placeholder="Ví dụ: NV002 hoặc email chủ cửa hàng"></div>
    <div class="field"><label>Mật khẩu</label><input id="password" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu"></div>
    <button type="submit" id="loginBtn">Đăng nhập</button>
    <div id="loginError" class="alert hidden"></div>
@@ -55,6 +55,7 @@ main{min-width:0}.topbar{height:70px;background:#fff;border-bottom:1px solid var
    <button data-page="customers">♙　Khách hàng</button>
    <button data-page="finance">₫　Tài chính</button>
    <button data-page="reports">▥　Báo cáo</button>
+   <button data-page="users">♙　Nhân viên</button>
   </div></div>
   <div class="side-bottom"><div class="small" id="sideUser">Chưa đăng nhập</div><button class="ghost" data-page="settings" style="padding:8px 0">⚙ Cấu hình kết nối</button></div>
  </aside>
@@ -67,7 +68,7 @@ main{min-width:0}.topbar{height:70px;background:#fff;border-bottom:1px solid var
 const $=id=>document.getElementById(id);
 let sb=null, currentUser=null, currentEmployee=null, roleCodes=[];
 const roleAccess={
- OWNER:['dashboard','products','inventory','sales','repairs','repair-stats','customers','finance','reports','settings'],
+ OWNER:['dashboard','products','inventory','sales','repairs','repair-stats','customers','finance','reports','settings','users'],
  MANAGER:['dashboard','products','inventory','sales','repairs','repair-stats','customers','finance','reports','settings'],
  CASHIER:['dashboard','products','sales','customers','finance'],
  WAREHOUSE:['dashboard','products','inventory','reports'],
@@ -83,7 +84,8 @@ const pages={
  customers:['Khách hàng','Hồ sơ và lịch sử giao dịch khách hàng'],
  finance:['Tài chính','Thu chi và công nợ'],
  reports:['Báo cáo','Doanh thu, tồn kho, lợi nhuận và hiệu quả hoạt động'],
- settings:['Cấu hình kết nối','Thiết lập URL và anon key của Supabase']
+ settings:['Cấu hình kết nối','Thiết lập URL và anon key của Supabase'],
+ users:['Nhân viên','Tạo tài khoản, ngưng/kích hoạt và thu hồi quyền truy cập nhân viên']
 };
 function getClient(){
  const url=localStorage.getItem('ps_supabase_url'), key=localStorage.getItem('ps_supabase_anon');
@@ -128,6 +130,7 @@ function renderPage(page){
  if(page==='settings'){renderSettings();return;}
  if(page==='dashboard'){renderDashboard();return;}
  if(page==='repair-stats'){renderRepairStats();return;}
+ if(page==='users'){renderUsers();return;}
  if(page==='repairs'){renderRepairsHome();return;}
  const cards={
  products:[['📱','Điện thoại','Quản lý sản phẩm theo IMEI1/IMEI2'],['🎧','Phụ kiện','Quản lý theo số lượng'],['🔩','Linh kiện','Danh mục linh kiện sửa chữa']],
@@ -219,6 +222,65 @@ async function loadDashboardMetrics(){
   $('connectionStatus').innerHTML='<div class="alert">Chưa đọc được đầy đủ số liệu: '+escapeHtml(e.message)+'</div>';
  }
 }
+
+async function renderUsers(){
+ $('pageContent').innerHTML=`<div class="page-title"><div><h1>Quản lý nhân viên</h1><div class="muted">Tạo tài khoản đăng nhập, ngưng hoạt động hoặc thu hồi tài khoản nhân viên</div></div><span class="status">Chỉ Chủ cửa hàng</span></div>
+ <div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">Tạo tài khoản nhân viên</h3>
+ <form id="createStaffForm">
+  <div class="form-grid">
+   <div class="field"><label>Tên đăng nhập</label><input id="staffUsername" required minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]+" placeholder="VD: NV002"></div>
+   <div class="field"><label>Mật khẩu</label><input id="staffPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Ít nhất 8 ký tự"></div>
+   <div class="field"><label>Vai trò</label><select id="staffRole" required><option value="TECHNICIAN">Kỹ thuật viên</option><option value="CASHIER">Thu ngân</option><option value="WAREHOUSE">Thủ kho</option><option value="MANAGER">Quản lý</option></select></div>
+  </div>
+  <div class="small muted">Tên đăng nhập là mã nhân viên. Hệ thống không yêu cầu xác minh email; email nội bộ được tạo tự động.</div>
+  <button type="submit" id="createStaffBtn">Tạo tài khoản</button><div id="staffFormMsg" class="small" style="margin-top:10px"></div>
+ </form></div>
+ <div class="card"><div class="toolbar" style="justify-content:space-between"><h3 style="margin:0">Danh sách tài khoản</h3><button class="secondary" id="reloadStaff">Làm mới</button></div><div id="staffList" class="table-wrap"><div class="empty">Đang tải...</div></div><div id="staffListMsg"></div></div>`;
+ $('createStaffForm').onsubmit=createStaffUser;
+ $('reloadStaff').onclick=loadStaffUsers;
+ await loadStaffUsers();
+}
+async function callAdminUsers(payload){
+ const {data,error}=await sb.functions.invoke('admin-users',{body:payload});
+ if(error) throw error;
+ if(data?.error) throw new Error(data.error);
+ return data;
+}
+async function createStaffUser(ev){
+ ev.preventDefault();
+ const btn=$('createStaffBtn'),msg=$('staffFormMsg');btn.disabled=true;msg.textContent='Đang tạo tài khoản...';
+ try{
+  const username=$('staffUsername').value.trim().toLowerCase();
+  const password=$('staffPassword').value;
+  const role=$('staffRole').value;
+  const data=await callAdminUsers({action:'create',username,password,role});
+  msg.innerHTML='<span class="status">Đã tạo tài khoản '+escapeHtml(data.username)+'</span>';
+  $('createStaffForm').reset();await loadStaffUsers();
+ }catch(e){msg.innerHTML='<span style="color:#b42318">'+escapeHtml(e.message)+'</span>';}
+ finally{btn.disabled=false;}
+}
+async function loadStaffUsers(){
+ const box=$('staffList');if(!box)return;box.innerHTML='<div class="empty">Đang tải...</div>';
+ try{
+  const result=await callAdminUsers({action:'list'});
+  const rows=result.users||[];
+  if(!rows.length){box.innerHTML='<div class="empty">Chưa có tài khoản nhân viên.</div>';return;}
+  box.innerHTML=`<table><thead><tr><th>Tên đăng nhập</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows.map(x=>{
+   const roles=(x.ps_employee_roles||[]).map(y=>y.ps_roles?.code).filter(Boolean).join(', ')||'Chưa gán';
+   const active=x.employment_status==='active';
+   return `<tr><td><strong>${escapeHtml(x.employee_code)}</strong><div class="small muted">${escapeHtml(x.full_name||'')}</div></td><td>${escapeHtml(roles)}</td><td><span class="status" style="${active?'':'background:#fef3f2;color:#b42318'}">${active?'Đang hoạt động':'Ngưng hoạt động'}</span></td><td><button class="secondary" data-staff-action="${active?'deactivate':'activate'}" data-staff-id="${x.id}">${active?'Ngưng hoạt động':'Kích hoạt'}</button> <button class="danger" data-staff-action="delete" data-staff-id="${x.id}">Xóa</button></td></tr>`;
+  }).join('')}</tbody></table>`;
+  box.querySelectorAll('[data-staff-action]').forEach(b=>b.onclick=async()=>{
+   const action=b.dataset.staffAction, id=b.dataset.staffId;
+   const promptText=action==='delete'?'Thu hồi tài khoản này? Hồ sơ sẽ được ẩn khỏi danh sách nhưng lịch sử nghiệp vụ được giữ lại.':action==='deactivate'?'Ngưng quyền đăng nhập tài khoản này?':'Kích hoạt lại tài khoản này?';
+   if(!confirm(promptText))return;
+   b.disabled=true;
+   try{await callAdminUsers({action,employee_id:id});await loadStaffUsers();}
+   catch(e){$('staffListMsg').innerHTML='<div class="alert">'+escapeHtml(e.message)+'</div>';b.disabled=false;}
+  });
+ }catch(e){box.innerHTML='<div class="alert">Không tải được danh sách: '+escapeHtml(e.message)+'</div>';}
+}
+
 function renderSettings(){
  $('pageContent').innerHTML=`<div class="page-title"><div><h1>Cấu hình kết nối</h1><div class="muted">Nhập Supabase Project URL và anon/public key.</div></div></div><div class="card config">
  <div class="notice">Chỉ sử dụng anon/public key. Tuyệt đối không dán service_role key vào trình duyệt.</div>
@@ -240,7 +302,9 @@ $('loginForm').onsubmit=async e=>{
  e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Đang đăng nhập...';
  try{
   sb=getClient();if(!sb)throw new Error('Chưa cấu hình Supabase URL và anon key. Mở Cấu hình kết nối.');
-  const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  const loginName=$('email').value.trim();
+  const loginEmail=loginName.includes('@')?loginName.toLowerCase():`${loginName.toLowerCase()}@login.phone-store.invalid`;
+  const {error}=await sb.auth.signInWithPassword({email:loginEmail,password:$('password').value});
   if(error)throw error;
   await loadIdentity();
  }catch(err){showLogin(err.message);}
